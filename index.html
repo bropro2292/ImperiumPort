@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Порт Империи: Таможня и Революция</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Main Menu -->
+        <div id="main-menu" class="scene">
+            <div class="menu-bg"></div>
+            <div class="menu-content">
+                <div class="menu-title">
+                    <span class="title-line1">ПОРТ ИМПЕРИИ</span>
+                    <span class="title-line2">ТАМОЖНЯ И РЕВОЛЮЦИЯ</span>
+                </div>
+                <div class="menu-subtitle">Симулятор таможенного инспектора</div>
+                <div class="menu-buttons">
+                    <button class="menu-btn" onclick="startNewGame()">НОВАЯ ИГРА</button>
+                    <button class="menu-btn" onclick="showTutorial()">ОБУЧЕНИЕ</button>
+                    <button class="menu-btn disabled" disabled>ПРОДОЛЖИТЬ</button>
+                </div>
+                <div class="menu-version">v1.0 | 960×540</div>
+            </div>
+        </div>
+
+        <!-- Morning Briefing -->
+        <div id="morning-briefing" class="scene hidden">
+            <div class="briefing-container">
+                <div class="briefing-header">
+                    <h2>УТРЕННИЙ БРИФИНГ — ДЕНЬ <span id="briefing-day">1</span></h2>
+                </div>
+                <div class="briefing-newspaper" id="newspaper">
+                    <div class="newspaper-title">ИМПЕРСКИЙ ВЕСТНИК</div>
+                    <div class="newspaper-date" id="news-date"></div>
+                    <div class="newspaper-content" id="news-content"></div>
+                </div>
+                <div class="briefing-orders" id="briefing-orders">
+                    <h3>ПРИКАЗЫ НА СЕГОДНЯ</h3>
+                    <p id="orders-text"></p>
+                </div>
+                <button class="briefing-btn" onclick="startWorkShift()">ПРИСТУПИТЬ К РАБОТЕ</button>
+            </div>
+        </div>
+
+        <!-- Work Shift -->
+        <div id="work-shift" class="scene hidden">
+            <div class="workshift-layout">
+                <!-- Left Panel - Queue -->
+                <div class="left-panel">
+                    <div class="queue-label">ОЧЕРЕДЬ</div>
+                    <div class="queue-list" id="queue-list"></div>
+                    <div class="timer-container">
+                        <div class="timer-label">ВРЕМЯ</div>
+                        <div class="timer-bar-bg">
+                            <div class="timer-bar" id="timer-bar"></div>
+                        </div>
+                        <div class="timer-text" id="timer-text">60</div>
+                    </div>
+                    <div class="day-info">
+                        <div>День: <span id="ws-day">1</span></div>
+                        <div>Посетителей: <span id="ws-visitors">0/8</span></div>
+                    </div>
+                </div>
+
+                <!-- Center - Documents -->
+                <div class="center-panel">
+                    <div class="desk-surface">
+                        <div class="captain-window" id="captain-window">
+                            <canvas id="captain-portrait" width="96" height="96"></canvas>
+                            <div class="captain-emotion" id="captain-emotion"></div>
+                            <div class="captain-name" id="captain-name"></div>
+                        </div>
+                        <div class="documents-area" id="documents-area">
+                            <!-- Documents appear here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel - Tools & Info -->
+                <div class="right-panel">
+                    <div class="tools-section">
+                        <div class="tools-label">ИНСТРУМЕНТЫ</div>
+                        <button class="tool-btn" id="tool-magnifier" onclick="useTool('magnifier')" disabled title="Лупа">
+                            <span class="tool-icon">🔍</span>
+                            <span class="tool-name">Лупа</span>
+                        </button>
+                        <button class="tool-btn" id="tool-handbook" onclick="useTool('handbook')" disabled title="Справочник">
+                            <span class="tool-icon">📖</span>
+                            <span class="tool-name">Справочник</span>
+                        </button>
+                        <button class="tool-btn" id="tool-chemistry" onclick="useTool('chemistry')" disabled title="Хим. набор">
+                            <span class="tool-icon">🧪</span>
+                            <span class="tool-name">Реактивы</span>
+                        </button>
+                    </div>
+                    <div class="info-section">
+                        <div class="info-label">ИНФОРМАЦИЯ</div>
+                        <div class="info-text" id="discrepancy-info">
+                            Наведите курсор на поля для проверки
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom - Decisions -->
+                <div class="bottom-panel">
+                    <button class="decision-btn approve" onclick="makeDecision('approve')">
+                        ПРОПУСТИТЬ
+                    </button>
+                    <button class="decision-btn detain" onclick="makeDecision('detain')">
+                        ЗАДЕРЖАТЬ
+                    </button>
+                    <button class="decision-btn confiscate" onclick="makeDecision('confiscate')">
+                        КОНФИСКОВАТЬ
+                    </button>
+                    <button class="decision-btn bribe hidden" id="bribe-btn" onclick="makeDecision('bribe')">
+                        ВЗЯТЬ ВЗЯТКУ (₽<span id="bribe-amount">0</span>)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Evening Office -->
+        <div id="evening-office" class="scene hidden">
+            <div class="evening-container">
+                <div class="evening-header">
+                    <h2>ВЕЧЕРНИЙ КАБИНЕТ — ДЕНЬ <span id="ev-day">1</span></h2>
+                </div>
+                <div class="evening-report" id="evening-report">
+                    <h3>ФИНАНСОВЫЙ ОТЧЁТ</h3>
+                </div>
+                <div class="evening-expenses" id="evening-expenses">
+                    <h3>РАСХОДЫ</h3>
+                    <div class="expense-item">
+                        <span>Аренда жилья</span>
+                        <span class="expense-cost">-₽15</span>
+                    </div>
+                    <div class="expense-item">
+                        <span>Питание</span>
+                        <span class="expense-cost">-₽10</span>
+                    </div>
+                    <div class="expense-item">
+                        <span>Лекарства для семьи</span>
+                        <span class="expense-cost">-₽8</span>
+                    </div>
+                </div>
+                <div class="evening-family" id="evening-family">
+                    <h3>СЕМЬЯ</h3>
+                    <div class="family-stat">
+                        <span>Здоровье:</span>
+                        <div class="stat-bar-bg"><div class="stat-bar health" id="family-health-bar"></div></div>
+                        <span id="family-health-text">100%</span>
+                    </div>
+                </div>
+                <div class="evening-shop" id="evening-shop">
+                    <h3>МАГАЗИН УЛУЧШЕНИЙ</h3>
+                    <div class="shop-items" id="shop-items"></div>
+                </div>
+                <button class="evening-btn" onclick="endDay()">ЗАКОНЧИТЬ ДЕНЬ</button>
+            </div>
+        </div>
+
+        <!-- Game Over -->
+        <div id="game-over" class="scene hidden">
+            <div class="gameover-content">
+                <h2 id="gameover-title">ИГРА ОКОНЧЕНА</h2>
+                <p id="gameover-reason"></p>
+                <div class="gameover-stats" id="gameover-stats"></div>
+                <button class="menu-btn" onclick="restartGame()">НАЧАТЬ ЗАНОВО</button>
+            </div>
+        </div>
+
+        <!-- Tutorial -->
+        <div id="tutorial" class="scene hidden">
+            <div class="tutorial-content">
+                <h2>ОБУЧЕНИЕ</h2>
+                <div class="tutorial-text">
+                    <p><strong>Вы — таможенный инспектор портового города Империи.</strong></p>
+                    <p>Ваша задача: проверять документы прибывающих кораблей и принимать решения.</p>
+                    <hr>
+                    <p><strong>КАК ИГРАТЬ:</strong></p>
+                    <ul>
+                        <li>Наводите курсор на поля документов для проверки</li>
+                        <li>Сравнивайте данные разных документов</li>
+                        <li>Ищите несоответствия: разные названия товаров, несовпадение веса, просроченные визы</li>
+                        <li>Принимайте решение: Пропустить, Задержать, Конфисковать</li>
+                        <li>У вас ограниченное время на каждого посетителя</li>
+                    </ul>
+                    <hr>
+                    <p><strong>РЕШЕНИЯ:</strong></p>
+                    <ul>
+                        <li><span style="color:#4a4">Пропустить</span> — всё в порядке, корабль проходит</li>
+                        <li><span style="color:#aa4">Задержать</span> — есть подозрения, но недостаточно улик</li>
+                        <li><span style="color:#a44">Конфисковать</span> — найдена контрабанда, груз изымается</li>
+                        <li><span style="color:#a4a">Взятка</span> — капитан предлагает деньги за пропуск (рискованно!)</li>
+                    </ul>
+                    <hr>
+                    <p>Ошибки повышают подозрительность начальства. Три серьёзные ошибки — и вы уволены!</p>
+                </div>
+                <button class="menu-btn" onclick="closeTutorial()">НАЗАД</button>
+            </div>
+        </div>
+
+        <!-- Decision Result Popup -->
+        <div id="decision-result" class="popup hidden">
+            <div class="popup-content" id="decision-result-content"></div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/documents.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/ui.js"></script>
+</body>
+</html>
