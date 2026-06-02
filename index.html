@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Порт Империи: Таможня и Революция</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -22,7 +22,7 @@
                     <button class="menu-btn" onclick="showTutorial()">ОБУЧЕНИЕ</button>
                     <button class="menu-btn disabled" disabled>ПРОДОЛЖИТЬ</button>
                 </div>
-                <div class="menu-version">v1.0 | 960×540</div>
+<div class="menu-version">v1.0 | 1280×720</div>
             </div>
         </div>
 
@@ -94,6 +94,12 @@
                         <button class="tool-btn" id="tool-chemistry" onclick="useTool('chemistry')" disabled title="Хим. набор">
                             <span class="tool-icon">🧪</span>
                             <span class="tool-name">Реактивы</span>
+                        </button>
+                    </div>
+                    <div class="cargo-inspect-section">
+                        <button class="tool-btn cargo-btn" id="btn-cargo-inspect" onclick="UI.openCargoInspection()">
+                            <span class="tool-icon">📦</span>
+                            <span class="tool-name">Осмотр трюма</span>
                         </button>
                     </div>
                     <div class="info-section">
@@ -206,6 +212,16 @@
         <!-- Decision Result Popup -->
         <div id="decision-result" class="popup hidden">
             <div class="popup-content" id="decision-result-content"></div>
+        </div>
+
+        <!-- Cargo Inspection Modal -->
+        <div id="cargo-inspection" class="hidden">
+            <div class="cargo-modal">
+                <h3>📦 ОСМОТР ТРЮМА — <span id="cargo-ship-name"></span></h3>
+                <div class="cargo-hold" id="cargo-hold"></div>
+                <div class="cargo-info" id="cargo-info">Кликайте по ячейкам для осмотра груза. Ищите контрабанду!</div>
+                <button class="cargo-close-btn" onclick="UI.closeCargoInspection()">ЗАКРЫТЬ ТРЮМ</button>
+            </div>
         </div>
     </div>
 

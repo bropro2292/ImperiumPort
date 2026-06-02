@@ -77,10 +77,8 @@ const UI = {
         // Обновляем информацию
         this.updateDiscrepancyInfo(visitor);
 
-        // Подсвечиваем несоответствия
-        if (visitor) {
-            Documents.highlightDiscrepancies(visitor);
-        }
+        // НЕ подсвечиваем несоответствия автоматически — игрок должен найти их сам
+        // Подсветка работает только при использовании инструментов (лупа, справочник, хим. набор)
     },
 
     updateQueue() {
@@ -568,5 +566,122 @@ const UI = {
         } else {
             info.textContent += 'Все печати подлинные.';
         }
+    },
+
+    // ============ ОСМОТР ТРЮМА ============
+    openCargoInspection() {
+        const visitor = Game.currentVisitor;
+        if (!visitor) return;
+
+        document.getElementById('cargo-ship-name').textContent = visitor.shipName;
+        this.generateCargoGrid(visitor);
+        document.getElementById('cargo-inspection').classList.remove('hidden');
+    },
+
+    closeCargoInspection() {
+        document.getElementById('cargo-inspection').classList.add('hidden');
+    },
+
+    generateCargoGrid(visitor) {
+        const hold = document.getElementById('cargo-hold');
+        hold.innerHTML = '';
+
+        const cargo = visitor.cargoManifest.fields.cargoName.value;
+        const isContraband = visitor.scenario.type === 'contraband' || visitor.scenario.type === 'banned_goods';
+        // Слот с контрабандой (от 2 до 5 ячеек — случайно)
+        const contrabandSlot = isContraband ? Math.floor(Math.random() * 18) + 2 : -1;
+
+        const items = [
+            '🧱', '📦', '🪵', '🍷', '🍵', '🧂', '🪨', '⚱️', '🪵', '📦',
+            '🧱', '🍷', '🍵', '🧂', '🪨', '⚱️', '🪵', '📦', '🧱', '🍷'
+        ];
+
+        const contrabandIcons = ['🔫', '💊', '📜', '💣', '🪙'];
+
+        for (let i = 0; i < 20; i++) {
+            const slot = document.createElement('div');
+            slot.className = 'cargo-slot';
+            slot.setAttribute('data-slot', i);
+
+            // Скрытый значок (вопросительный знак)
+            slot.innerHTML = '<span class="slot-hidden-icon">?</span>';
+
+            // Сохраняем данные что в слоте
+            slot._cargoType = 'unknown';
+            slot._isContraband = (i === contrabandSlot);
+            slot._itemIcon = slot._isContraband
+                ? contrabandIcons[Math.floor(Math.random() * contrabandIcons.length)]
+                : items[Math.floor(Math.random() * items.length)];
+
+            slot.addEventListener('click', () => {
+                if (slot.classList.contains('inspected')) return;
+
+                slot.classList.add('inspected');
+                slot.innerHTML = slot._itemIcon;
+
+                if (slot._isContraband) {
+                    slot.classList.add('contraband-found');
+                    document.getElementById('cargo-info').innerHTML =
+                        '<span style="color:#aa6a6a;">⚠ ОБНАРУЖЕНА КОНТРАБАНДА! ' + slot._itemIcon + '</span> — это запрещённый груз!';
+
+                    // Добавляем несоответствие для посетителя
+                    const disc = {
+                        type: 'cargo_inspection_contraband',
+                        description: 'При осмотре трюма обнаружена контрабанда! ' + slot._itemIcon,
+                        fields: [{ doc: 'cargo_manifest', field: 'cargoName' }],
+                        severity: 'critical'
+                    };
+                    visitor.discrepancies.push(disc);
+                    Documents.highlightDiscrepancies(visitor);
+                } else {
+                    document.getElementById('cargo-info').textContent =
+                        'Ячейка ' + (i + 1) + ': ' + slot._itemIcon + ' — обычный груз.';
+                }
+            });
+
+            hold.appendChild(slot);
+        }
+    },
+
+    // ============ АВТОМАСШТАБИРОВАНИЕ ============
+    initScaling() {
+        const container = document.getElementById('game-container');
+        const GAME_WIDTH = 1280;
+        const GAME_HEIGHT = 720;
+        const ASPECT = GAME_WIDTH / GAME_HEIGHT;
+
+        function updateScale() {
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+
+            let scale;
+            if (windowWidth / windowHeight > ASPECT) {
+                // Окно шире, чем игра — масштабируем по высоте
+                scale = windowHeight / GAME_HEIGHT;
+            } else {
+                // Окно у же — масштабируем по ширине
+                scale = windowWidth / GAME_WIDTH;
+            }
+
+            // Не масштабируем больше 100% для сохранения чёткости пиксель-арта
+            scale = Math.min(scale, 1.0);
+            // Не меньше 25% — иначе нечитаемо
+            scale = Math.max(scale, 0.25);
+
+            container.style.transform = 'scale(' + scale + ')';
+            container.style.width = GAME_WIDTH + 'px';
+            container.style.height = GAME_HEIGHT + 'px';
+        }
+
+        updateScale();
+        window.addEventListener('resize', updateScale);
+        window.addEventListener('orientationchange', () => {
+            setTimeout(updateScale, 100);
+        });
     }
 };
+
+// Автозапуск масштабирования при загрузке
+window.addEventListener('DOMContentLoaded', () => {
+    UI.initScaling();
+});
